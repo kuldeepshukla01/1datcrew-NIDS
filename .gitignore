@@ -1,0 +1,15 @@
+# Ignore the large original dataset files
+dataset for final project/
+*.pcap_ISCX.csv
+
+# Ignore the large processed data 
+data/
+*.csv
+
+# Ignore the trained models
+models/
+*.pkl
+
+# Ignore macOS auto-generated files
+.DS_Store
+.vscode/settings.json

@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>1DayCrewAi by Kuldeep and Sadiq</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary:      #3b82f6;
+      --primary-dark: #2563eb;
+      --primary-light:#1e3a5f;
+      --danger:       #ef4444;
+      --danger-light: #3f1a1a;
+      --success:      #22c55e;
+      --success-light:#1a3a2a;
+      --warning:      #f59e0b;
+      --bg:           #0f172a;
+      --card:         #1e293b;
+      --border:       #334155;
+      --text:         #e2e8f0;
+      --text-light:   #94a3b8;
+      --text-muted:   #64748b;
+      --font:         'Inter', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    .page-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    header {
+      text-align: center;
+      padding: 40px 0 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    header h1 span { color: var(--primary); }
+    header p {
+      color: var(--text-light);
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      border-color: #475569;
+    }
+    .card h2 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-transform: uppercase;
+    }
+    .card h2::before {
+      content: '';
+      width: 8px; height: 8px;
+      background: var(--primary);
+      border-radius: 50%;
+    }
+    .card p.desc {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-bottom: 16px;
+    }
+
+    #status-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      padding: 12px 18px;
+      background: var(--primary-light);
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      font-weight: 500;
+      color: #93c5fd;
+    }
+    .status-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      transition: background 0.4s;
+      flex-shrink: 0;
+    }
+    .status-dot.online {
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.2);
+    }
+
+    .btn {
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      font-family: var(--font);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 10px 24px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 1px 2px rgba(59,130,246,0.3);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(59,130,246,0.35);
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    #drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      color: var(--text-light);
+      font-size: 0.9rem;
+      background: rgba(30,41,59,0.5);
+    }
+    #drop-zone:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    #drop-zone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+    }
+    #drop-zone input[type=file] { display: none; }
+    #drop-text {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .metric-box:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .metric-box .metric-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .metric-box .metric-value.danger { color: var(--danger); }
+    .metric-box .metric-value.success { color: var(--success); }
+    .metric-box .metric-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      max-height: 420px;
+      overflow-y: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    thead th {
+      background: #1e293b;
+      color: var(--text-light);
+      text-align: left;
+      padding: 12px 16px;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      font-size: 0.7rem;
+    }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    tbody tr:hover { background: #1e293b; }
+    tbody tr.row-attack { background: var(--danger-light); }
+    tbody tr.row-attack:hover { background: #4f1a1a; }
+    tbody td { padding: 10px 16px; color: var(--text); }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .badge-safe   { background: var(--success-light); color: var(--success); }
+    .badge-attack { background: var(--danger-light); color: var(--danger); }
+
+    #log-box {
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+      font-size: 0.8rem;
+      min-height: 100px;
+      max-height: 180px;
+      overflow-y: auto;
+      line-height: 1.7;
+      color: #94a3b8;
+    }
+    .log-ok   { color: #4ade80; }
+    .log-err  { color: #f87171; }
+    .log-info { color: #60a5fa; }
+    .log-warn { color: #fbbf24; }
+
+    .spinner {
+      display: none;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none !important; }
+  </style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <header>
+    <h1><span>1Day</span>Crew AI</h1>
+    <p>Network Intrusion Detection System &nbsp;|&nbsp; CICIDS2017 &nbsp;|&nbsp; XGBoost + SHAP</p>
+  </header>
+
+  <div id="status-bar">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">Checking model status...</span>
+  </div>
+
+  <div class="card">
+    <h2>Step 1 — Setup</h2>
+    <p class="desc">
+      Run these once to prepare data and train the model.
+      (Preprocess takes ~2 min, Training takes ~5 min)
+    </p>
+    <div class="btn-row">
+      <button class="btn" id="btn-preprocess" onclick="runPreprocess()">
+        Preprocess Data
+        <span class="spinner" id="spin-pre"></span>
+      </button>
+      <button class="btn" id="btn-train" onclick="runTrain()">
+        Train Model
+        <span class="spinner" id="spin-train"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Terminal Log</h2>
+    <div id="log-box">
+      <span class="log-info">&gt; Waiting for commands...</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Step 2 — Analyse CSV File</h2>
+    <p class="desc">
+      Upload a CICIDS2017-format CSV to classify each network flow as
+      BENIGN or an attack type.
+    </p>
+
+    <div id="drop-zone" onclick="document.getElementById('file-input').click()"
+         ondragover="event.preventDefault(); this.classList.add('dragover')"
+         ondragleave="this.classList.remove('dragover')"
+         ondrop="handleDrop(event)">
+      <input type="file" id="file-input" accept=".csv" onchange="handleFileChange(event)"/>
+      <div id="drop-text">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Click or drag a .csv file here
+      </div>
+    </div>
+
+    <br/>
+    <button class="btn" id="btn-predict" onclick="runPredict()" disabled>
+      Run Prediction
+      <span class="spinner" id="spin-predict"></span>
+    </button>
+  </div>
+
+  <div id="metrics-section" class="hidden">
+    <div class="metrics-row">
+      <div class="metric-box">
+        <div class="metric-value" id="m-total">0</div>
+        <div class="metric-label">Total Flows</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value danger" id="m-attacks">0</div>
+        <div class="metric-label">Attacks</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value success" id="m-safe">0</div>
+        <div class="metric-label">Benign</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value" id="m-time">0s</div>
+        <div class="metric-label">Elapsed</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="results-section" class="hidden">
+    <div class="card">
+      <h2>Prediction Results</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Source IP</th>
+              <th>Dest IP</th>
+              <th>Protocol</th>
+              <th>Prediction</th>
+              <th>Confidence</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+ // Global variable to store selected CSV file
+let selected_file = null;
+
+
+// This function prints messages inside terminal log box
+// type = info, ok, warn, err
+function log(message, type = "info") {
+
+  // Get terminal log container
+  const log_box = document.getElementById("log-box");
+
+  // Create new div for message
+  const line = document.createElement("div");
+
+  // Add class based on message type
+  line.className = `log-${type}`;
+
+  // Add message text
+  line.textContent = `> ${message}`;
+
+  // Add message into log box
+  log_box.appendChild(line);
+
+  // Auto scroll to latest message
+  log_box.scrollTop = log_box.scrollHeight;
+}
+
+
+// Check whether model exists or not
+async function checkStatus() {
+
+  try {
+
+    // Send request to Flask backend
+    const response = await fetch("/status");
+
+    // Convert response into JSON
+    const data = await response.json();
+
+    // Get status UI elements
+    const dot = document.getElementById("status-dot");
+    const text_el = document.getElementById("status-text");
+
+    // If model is ready
+    if (data.model_ready) {
+
+      // Make status dot green
+      dot.classList.add("online");
+
+      // Update text
+      text_el.textContent = "Model loaded — ready to predict";
+
+      // Print success message
+      log("Model found and loaded.", "ok");
+
+    } else {
+
+      // If model not found
+      text_el.textContent =
+        "No model found — run Preprocess then Train";
+
+      // Show warning in terminal
+      log(
+        "No model detected. Complete Step 1 first.",
+        "warn"
+      );
+    }
+
+  } catch (err) {
+
+    // If Flask server is not running
+    log(
+      "Cannot reach Flask server. Is app.py running?",
+      "err"
+    );
+  }
+}
+
+
+// Run preprocessing
+// This prepares the dataset before training
+async function runPreprocess() {
+
+  // Get button and spinner
+  const btn = document.getElementById("btn-preprocess");
+  const spinner = document.getElementById("spin-pre");
+
+  // Disable button while processing
+  btn.disabled = true;
+
+  // Show loading spinner
+  spinner.style.display = "inline-block";
+
+  // Print message in terminal
+  log("Starting preprocessing...", "info");
+
+  // Send POST request to backend
+  const response = await fetch("/preprocess", {
+    method: "POST"
+  });
+
+  // Convert response into JSON
+  const data = await response.json();
+
+  // Enable button again
+  btn.disabled = false;
+
+  // Hide spinner
+  spinner.style.display = "none";
+
+  // Show result message
+  log(
+    data.message,
+    data.message.startsWith("Error") ? "err" : "ok"
+  );
+}
+
+
+// Train XGBoost model
+async function runTrain() {
+
+  // Get button and spinner
+  const btn = document.getElementById("btn-train");
+  const spinner = document.getElementById("spin-train");
+
+  // Disable button while training
+  btn.disabled = true;
+
+  // Show spinner
+  spinner.style.display = "inline-block";
+
+  // Show terminal message
+  log(
+    "Training model... this takes a few minutes.",
+    "info"
+  );
+
+  // Send request to Flask backend
+  const response = await fetch("/train", {
+    method: "POST"
+  });
+
+  // Convert response into JSON
+  const data = await response.json();
+
+  // Enable button again
+  btn.disabled = false;
+
+  // Hide spinner
+  spinner.style.display = "none";
+
+  // Show result message
+  log(
+    data.message,
+    data.message.startsWith("Error") ? "err" : "ok"
+  );
+
+  // Refresh model status
+  checkStatus();
+}
+
+
+// Runs when user selects file using input
+function handleFileChange(event) {
+
+  // Get selected file
+  const file = event.target.files[0];
+
+  // Send file to selectFile function
+  selectFile(file);
+}
+
+
+// Runs when user drops file inside drag area
+function handleDrop(event) {
+
+  // Prevent default browser action
+  event.preventDefault();
+
+  // Remove dragover effect
+  document
+    .getElementById("drop-zone")
+    .classList.remove("dragover");
+
+  // Get dropped file
+  const file = event.dataTransfer.files[0];
+
+  // If file exists
+  if (file) {
+    selectFile(file);
+  }
+}
+
+
+// Store selected file and update UI
+function selectFile(file) {
+
+  // Store file globally
+  selected_file = file;
+
+  // Update upload box text
+  document.getElementById("drop-text").innerHTML = `
+    <svg width="20" height="20"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+      <line x1="16" y1="13" x2="8" y2="13"/>
+      <line x1="16" y1="17" x2="8" y2="17"/>
+    </svg>
+    ${file.name}
+  `;
+
+  // Enable prediction button
+  document.getElementById("btn-predict").disabled = false;
+
+  // Show terminal message
+  log(`File selected: ${file.name}`, "ok");
+}
+
+
+// Run prediction on uploaded CSV file
+async function runPredict() {
+
+  // Check if file selected or not
+  if (!selected_file) {
+
+    log("No file selected.", "err");
+    return;
+  }
+
+  // Get button and spinner
+  const btn = document.getElementById("btn-predict");
+  const spinner = document.getElementById("spin-predict");
+
+  // Disable button during prediction
+  btn.disabled = true;
+
+  // Show spinner
+  spinner.style.display = "inline-block";
+
+  // Print message
+  log(
+    `Running model on ${selected_file.name}...`,
+    "info"
+  );
+
+  // Create form data object
+  const form_data = new FormData();
+
+  // Add selected file
+  form_data.append("file", selected_file);
+
+  // Send file to Flask backend
+  const response = await fetch("/predict", {
+    method: "POST",
+    body: form_data
+  });
+
+  // Convert response into JSON
+  const data = await response.json();
+
+  // Enable button again
+  btn.disabled = false;
+
+  // Hide spinner
+  spinner.style.display = "none";
+
+  // If backend gives error
+  if (data.error) {
+
+    log(data.error, "err");
+    return;
+  }
+
+  // Show completion message
+  log(
+    `Done in ${data.elapsed_sec}s — ${data.attacks} threats found out of ${data.total} flows.`,
+    data.attacks > 0 ? "warn" : "ok"
+  );
+
+  // Update metrics section
+  document.getElementById("m-total").textContent =
+    data.total;
+
+  document.getElementById("m-attacks").textContent =
+    data.attacks;
+
+  document.getElementById("m-safe").textContent =
+    data.safe;
+
+  document.getElementById("m-time").textContent =
+    `${data.elapsed_sec}s`;
+
+  // Show hidden sections
+  document
+    .getElementById("metrics-section")
+    .classList.remove("hidden");
+
+  document
+    .getElementById("results-section")
+    .classList.remove("hidden");
+
+  // Get table body
+  const tbody = document.getElementById("results-tbody");
+
+  // Clear previous results
+  tbody.innerHTML = "";
+
+  // Loop through prediction results
+  data.results.forEach(row => {
+
+    // Create table row
+    const tr = document.createElement("tr");
+
+    // Highlight attack rows
+    if (row.is_attack) {
+      tr.classList.add("row-attack");
+    }
+
+    // Select badge class
+    const badge_class =
+      row.is_attack ? "badge-attack" : "badge-safe";
+
+    // Select status text
+    const status_text =
+      row.is_attack ? "Threat" : "Benign";
+
+    // Add row data
+    tr.innerHTML = `
+      <td>${row.row}</td>
+      <td>${row.src_ip}</td>
+      <td>${row.dst_ip}</td>
+      <td>${row.protocol}</td>
+      <td>${row.prediction}</td>
+      <td>${row.confidence}%</td>
+      <td>
+        <span class="badge ${badge_class}">
+          ${status_text}
+        </span>
+      </td>
+    `;
+
+    // Add row into table
+    tbody.appendChild(tr);
+  });
+}
+
+
+// Automatically check model status when page loads
+checkStatus();
+</script>
+</body>
+</html>
